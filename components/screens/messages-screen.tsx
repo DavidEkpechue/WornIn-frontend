@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Search, MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface Message {
@@ -55,90 +55,73 @@ const mockMessages: Message[] = [
 
 export function MessagesScreen() {
   const [activeChat, setActiveChat] = useState<string | null>(null)
-  
+
   return (
-    <div className="min-h-dvh bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-40 px-5 pt-4 pb-3 safe-top bg-background">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="font-serif text-2xl tracking-tight text-foreground">Messages</h1>
-          <button className="p-2.5 rounded-xl bg-secondary transition-colors hover:bg-secondary/80">
-            <MoreHorizontal className="w-5 h-5 text-foreground" />
-          </button>
-        </div>
-        
-        {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search messages"
-            className="w-full bg-secondary rounded-2xl py-3 pl-12 pr-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30"
-          />
+    <div className="min-h-full bg-background">
+      <header className="sticky top-0 z-30 px-5 pb-4 pt-4 safe-top">
+        <div className="absolute inset-x-0 top-0 h-full bg-[linear-gradient(180deg,rgba(12,10,9,0.96),rgba(12,10,9,0.88)_72%,transparent)]" />
+
+        <div className="relative space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Conversation</p>
+              <h1 className="font-serif text-[2rem] tracking-tight text-foreground">Messages</h1>
+            </div>
+
+            <button className="rounded-2xl border border-white/8 bg-white/5 p-2.5 text-foreground/90 backdrop-blur-xl transition-colors hover:bg-white/8">
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search messages"
+              className="w-full rounded-[22px] border border-white/8 bg-white/5 py-3 pl-12 pr-4 text-foreground placeholder:text-muted-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-accent/30"
+            />
+          </div>
         </div>
       </header>
-      
-      <main className="px-5 pb-32">
-        {/* Message list */}
-        <div className="space-y-1">
-          {mockMessages.map((message) => (
-            <button
-              key={message.id}
-              onClick={() => setActiveChat(message.id)}
-              className={cn(
-                'w-full flex items-center gap-4 p-4 rounded-2xl transition-all',
-                activeChat === message.id ? 'bg-secondary' : 'hover:bg-secondary/50'
+
+      <main className="space-y-2 px-4 pb-6">
+        {mockMessages.map((message) => (
+          <button
+            key={message.id}
+            onClick={() => setActiveChat(message.id)}
+            className={cn(
+              'flex w-full items-center gap-4 rounded-[26px] border px-4 py-4 text-left transition-all',
+              activeChat === message.id
+                ? 'border-white/10 bg-white/[0.06] shadow-[0_12px_32px_rgba(0,0,0,0.16)]'
+                : 'border-transparent bg-card hover:border-white/8 hover:bg-white/[0.03]'
+            )}
+          >
+            <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full">
+              <Image
+                src={message.user.avatar}
+                alt={message.user.name}
+                fill
+                className="object-cover"
+                sizes="56px"
+              />
+              {message.unread && (
+                <span className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-background bg-accent shadow-[0_0_14px_rgba(216,167,121,0.85)]" />
               )}
-            >
-              {/* Avatar */}
-              <div className="relative w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
-                <Image
-                  src={message.user.avatar}
-                  alt={message.user.name}
-                  fill
-                  className="object-cover"
-                />
-                {message.unread && (
-                  <div className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-accent border-2 border-background" />
-                )}
-              </div>
-              
-              {/* Message preview */}
-              <div className="flex-1 text-left min-w-0">
-                <div className="flex items-center justify-between mb-1">
-                  <p className={cn(
-                    'font-medium truncate',
-                    message.unread ? 'text-foreground' : 'text-muted-foreground'
-                  )}>
-                    {message.user.name}
-                  </p>
-                  <span className="text-xs text-muted-foreground flex-shrink-0 ml-2">
-                    {message.time}
-                  </span>
-                </div>
-                <p className={cn(
-                  'text-sm truncate',
-                  message.unread ? 'text-foreground' : 'text-muted-foreground'
-                )}>
-                  {message.lastMessage}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-        
-        {/* Empty state hint */}
-        {mockMessages.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <Search className="w-8 h-8 text-muted-foreground" />
             </div>
-            <p className="text-foreground font-medium mb-1">No messages yet</p>
-            <p className="text-sm text-muted-foreground text-center">
-              Connect with others to start chatting about style
-            </p>
-          </div>
-        )}
+
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <p className={cn('truncate font-medium', message.unread ? 'text-foreground' : 'text-foreground/82')}>
+                  {message.user.name}
+                </p>
+                <span className="text-xs text-muted-foreground">{message.time}</span>
+              </div>
+              <p className={cn('truncate text-sm', message.unread ? 'text-foreground/86' : 'text-muted-foreground')}>
+                {message.lastMessage}
+              </p>
+            </div>
+          </button>
+        ))}
       </main>
     </div>
   )

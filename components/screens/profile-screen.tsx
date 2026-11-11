@@ -1,275 +1,202 @@
 'use client'
 
-import { useState } from 'react'
 import Image from 'next/image'
-import { Settings, Share2, Grid3X3, Bookmark, ShoppingBag, Play } from 'lucide-react'
-import { currentUser, feedOutfits, closetItems } from '@/lib/data'
-import type { ClothingItem } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { Settings, Share2 } from 'lucide-react'
+import { OutfitVisual } from '@/components/outfit-visual'
+import { currentUser } from '@/lib/data'
+import type { ClothingItem, Outfit } from '@/lib/types'
 
 interface ProfileScreenProps {
-  savedItems?: ClothingItem[]
+  closetItems: ClothingItem[]
+  outfits: Outfit[]
   onNavigateToCloset?: () => void
 }
 
-type ProfileTab = 'outfits' | 'saved' | 'closet'
+export function ProfileScreen({ closetItems, outfits, onNavigateToCloset }: ProfileScreenProps) {
+  const featuredOutfit = outfits[0]
 
-const profileTabs: { id: ProfileTab; icon: typeof Grid3X3; label: string }[] = [
-  { id: 'outfits', icon: Grid3X3, label: 'Outfits' },
-  { id: 'saved', icon: Bookmark, label: 'Saved' },
-  { id: 'closet', icon: ShoppingBag, label: 'Closet' }
-]
-
-export function ProfileScreen({ savedItems = [], onNavigateToCloset }: ProfileScreenProps) {
-  const [activeTab, setActiveTab] = useState<ProfileTab>('outfits')
-  
-  const userOutfits = feedOutfits.filter(o => o.user.id === currentUser.id)
-  const savedOutfits = feedOutfits.filter(o => o.saved)
-  const allClosetItems = [...closetItems, ...savedItems]
-  const featuredOutfit = userOutfits[0]
-  
   return (
-    <div className="min-h-dvh bg-background">
-      {/* Header - minimal blur, clean surface */}
-      <header className="sticky top-0 z-40 px-5 pt-4 pb-3 safe-top bg-background">
-        <div className="flex items-center justify-between">
-          <h1 className="font-serif text-xl tracking-tight text-foreground">{currentUser.username}</h1>
-          <div className="flex items-center gap-2">
-            <button className="p-2.5 rounded-xl bg-secondary transition-colors hover:bg-secondary/80">
-              <Share2 className="text-foreground" size={20} />
+    <div className="min-h-full bg-background">
+      <header className="sticky top-0 z-30 px-5 pb-4 pt-4 safe-top">
+        <div className="absolute inset-x-0 top-0 h-full bg-[linear-gradient(180deg,rgba(12,10,9,0.96),rgba(12,10,9,0.88)_72%,transparent)]" />
+
+        <div className="relative flex items-center justify-between">
+          <div className="space-y-1">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Identity</p>
+            <h1 className="font-serif text-[2rem] tracking-tight text-foreground">{currentUser.username}</h1>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <button className="rounded-2xl border border-white/8 bg-white/5 p-2.5 text-foreground/90 backdrop-blur-xl transition-colors hover:bg-white/8">
+              <Share2 className="h-5 w-5" />
             </button>
-            <button className="p-2.5 rounded-xl bg-secondary transition-colors hover:bg-secondary/80 group">
-              <Settings className="w-5 h-5 text-foreground group-hover:rotate-45 transition-transform" size={20} />
+            <button className="rounded-2xl border border-white/8 bg-white/5 p-2.5 text-foreground/90 backdrop-blur-xl transition-colors hover:bg-white/8">
+              <Settings className="h-5 w-5" />
             </button>
           </div>
         </div>
       </header>
-      
-      <main className="px-5 pb-32">
-        {/* Featured Outfit - large at top */}
+
+      <main className="space-y-6 px-4 pb-6">
         {featuredOutfit && (
-          <div className="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 group">
-            <Image
-              src={featuredOutfit.image}
-              alt={featuredOutfit.caption}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent" />
-            
-            {/* Featured badge */}
-            <div className="absolute top-4 left-4">
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-accent/90 text-accent-foreground backdrop-blur-sm">
-                Featured Look
-              </span>
-            </div>
-            
-            {/* Play/view indicator */}
-            <div className="absolute top-4 right-4">
-              <div className="w-10 h-10 rounded-full bg-foreground/20 backdrop-blur-sm flex items-center justify-center">
-                <Play className="w-4 h-4 text-foreground fill-foreground" />
-              </div>
-            </div>
-            
-            {/* Caption overlay */}
-            <div className="absolute bottom-4 left-4 right-4">
-              <p className="text-lg font-medium text-foreground mb-1 text-balance">
-                {featuredOutfit.caption}
-              </p>
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span>{featuredOutfit.likes} likes</span>
-                <span>{featuredOutfit.items.length} items</span>
-              </div>
-            </div>
-          </div>
-        )}
-        
-        {/* Profile header */}
-        <div className="flex items-start gap-5 py-2">
-          {/* Avatar */}
-          <div className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-accent/30 flex-shrink-0">
-            <Image
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              fill
-              className="object-cover"
-            />
-          </div>
-          
-          {/* Stats */}
-          <div className="flex-1">
-            <h2 className="font-serif text-xl text-foreground mb-1">{currentUser.name}</h2>
-            <div className="flex gap-6 mt-3">
-              <div className="text-center">
-                <p className="font-semibold text-foreground">{userOutfits.length}</p>
-                <p className="text-xs text-muted-foreground">Outfits</p>
-              </div>
-              <div className="text-center">
-                <p className="font-semibold text-foreground">{currentUser.followers.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">Followers</p>
-              </div>
-              <div className="text-center">
-                <p className="font-semibold text-foreground">{currentUser.following}</p>
-                <p className="text-xs text-muted-foreground">Following</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Bio */}
-        <p className="text-muted-foreground text-sm leading-relaxed mt-3 mb-4">
-          {currentUser.bio}
-        </p>
-        
-        {/* Style identity tags */}
-        <div className="flex flex-wrap gap-2 mb-5">
-          {currentUser.styleIdentity.map((style) => (
-            <span 
-              key={style}
-              className="px-3 py-1.5 rounded-full text-xs font-medium bg-accent/15 text-accent"
-            >
-              {style}
-            </span>
-          ))}
-        </div>
-        
-        {/* Action buttons */}
-        <div className="flex gap-3 mb-6">
-          <button className="flex-1 py-2.5 px-4 rounded-2xl bg-primary text-primary-foreground font-medium transition-all hover:opacity-90">
-            Edit Profile
-          </button>
-          <button className="flex-1 py-2.5 px-4 rounded-2xl bg-secondary text-foreground font-medium transition-all hover:bg-secondary/80">
-            Share Profile
-          </button>
-        </div>
-        
-        {/* Closet preview section - clean, no blur */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium text-foreground">My Closet</h3>
-            <button 
-              onClick={onNavigateToCloset}
-              className="text-sm text-accent font-medium"
-            >
-              View all →
-            </button>
-          </div>
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-5 px-5 py-1">
-            {allClosetItems.slice(0, 6).map((item) => (
-              <div 
-                key={item.id}
-                className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-secondary"
-              >
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            ))}
-            {allClosetItems.length > 6 && (
-              <button 
-                onClick={onNavigateToCloset}
-                className="w-20 h-24 rounded-xl bg-secondary flex items-center justify-center flex-shrink-0 hover:bg-secondary/80 transition-colors"
-              >
-                <span className="text-sm font-medium text-muted-foreground">
-                  +{allClosetItems.length - 6}
+          <section className="overflow-hidden rounded-[30px] border border-white/6 bg-card shadow-[0_18px_48px_rgba(0,0,0,0.28)]">
+            <div className="relative aspect-[0.82] overflow-hidden">
+              <OutfitVisual outfit={featuredOutfit} className="absolute inset-0" priority />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_36%,rgba(0,0,0,0.78)_100%)]" />
+
+              <div className="absolute left-5 right-5 top-5 flex items-start justify-between">
+                <span className="rounded-full border border-accent/30 bg-accent/14 px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-accent backdrop-blur-xl">
+                  Featured Outfit
                 </span>
-              </button>
-            )}
-          </div>
-        </div>
-        
-        {/* Content tabs - clean borders */}
-        <div className="border-b border-border mb-4">
-          <div className="flex">
-            {profileTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'flex-1 py-3 flex items-center justify-center gap-2 border-b-2 transition-all',
-                  activeTab === tab.id
-                    ? 'border-foreground text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <tab.icon className="w-5 h-5" />
-                <span className="text-sm font-medium sr-only sm:not-sr-only">{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        
-        {/* Tab content */}
-        {activeTab === 'outfits' && (
-          <div className="grid grid-cols-3 gap-1">
-            {userOutfits.length > 0 ? (
-              userOutfits.map((outfit) => (
-                <div key={outfit.id} className="relative aspect-[3/4] rounded-lg overflow-hidden">
-                  <Image
-                    src={outfit.image}
-                    alt={outfit.caption}
-                    fill
-                    className="object-cover"
-                  />
+
+                <span className="rounded-full border border-white/8 bg-black/18 px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-foreground/74 backdrop-blur-xl">
+                  {featuredOutfit.posted ? 'Posted' : 'Saved Draft'}
+                </span>
+              </div>
+
+              <div className="absolute inset-x-0 bottom-0 space-y-2 px-5 pb-5 pt-16">
+                <p className="max-w-[17rem] text-[1.45rem] font-medium leading-tight text-foreground">
+                  {featuredOutfit.caption}
+                </p>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span>{featuredOutfit.items.length} pieces</span>
+                  <span>{featuredOutfit.likes} likes</span>
                 </div>
-              ))
-            ) : (
-              <div className="col-span-3 py-12 text-center">
-                <p className="text-muted-foreground">No outfits posted yet</p>
               </div>
-            )}
-            {/* Add outfit placeholder card */}
-            <button className="aspect-[3/4] rounded-lg bg-secondary flex flex-col items-center justify-center gap-2 transition-colors hover:bg-secondary/80">
-              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                <span className="text-2xl text-muted-foreground">+</span>
+            </div>
+          </section>
+        )}
+
+        <section className="rounded-[30px] border border-white/6 bg-card px-5 py-5 shadow-[0_16px_40px_rgba(0,0,0,0.18)]">
+          <div className="flex items-start gap-4">
+            <div className="relative h-20 w-20 overflow-hidden rounded-full ring-1 ring-accent/30">
+              <Image
+                src={currentUser.avatar}
+                alt={currentUser.name}
+                fill
+                className="object-cover"
+                sizes="80px"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="space-y-1">
+                <h2 className="font-serif text-2xl text-foreground">{currentUser.name}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground">{currentUser.bio}</p>
               </div>
-              <span className="text-xs text-muted-foreground">Add outfit</span>
+
+              <div className="flex flex-wrap gap-2">
+                {currentUser.styleIdentity.map((style) => (
+                  <span
+                    key={style}
+                    className="rounded-full border border-accent/20 bg-accent/12 px-3 py-1 text-xs font-medium text-accent"
+                  >
+                    {style}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-3 rounded-[24px] border border-white/6 bg-white/[0.03] px-4 py-4">
+            <div className="text-center">
+              <p className="text-lg font-semibold text-foreground">{outfits.length}</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Outfits</p>
+            </div>
+            <div className="text-center">
+              <p className="text-lg font-semibold text-foreground">{currentUser.followers.toLocaleString()}</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Followers</p>
+            </div>
+            <div className="text-center">
+              <p className="text-lg font-semibold text-foreground">{currentUser.following}</p>
+              <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Following</p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex gap-3">
+            <button className="flex-1 rounded-[20px] bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-92">
+              Edit Profile
+            </button>
+            <button className="flex-1 rounded-[20px] bg-white/7 px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-white/10">
+              Share Profile
             </button>
           </div>
-        )}
-        
-        {activeTab === 'saved' && (
-          <div className="grid grid-cols-3 gap-1">
-            {savedOutfits.length > 0 ? (
-              savedOutfits.map((outfit) => (
-                <div key={outfit.id} className="relative aspect-[3/4] rounded-lg overflow-hidden">
+        </section>
+
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Closet Preview</p>
+              <h3 className="mt-1 text-lg font-medium text-foreground">Saved from the feed, ready in the builder</h3>
+            </div>
+
+            <button
+              onClick={onNavigateToCloset}
+              className="rounded-full border border-white/8 bg-white/5 px-3 py-1.5 text-xs font-medium text-foreground/82 backdrop-blur-xl transition-colors hover:bg-white/8"
+            >
+              View All
+            </button>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">
+            {closetItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={onNavigateToCloset}
+                className="w-28 flex-shrink-0 overflow-hidden rounded-[24px] border border-white/6 bg-card text-left shadow-[0_14px_32px_rgba(0,0,0,0.16)]"
+              >
+                <div className="relative aspect-[0.86] overflow-hidden">
                   <Image
-                    src={outfit.image}
-                    alt={outfit.caption}
+                    src={item.image}
+                    alt={item.name}
                     fill
                     className="object-cover"
+                    sizes="112px"
                   />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(0,0,0,0.56)_100%)]" />
                 </div>
-              ))
-            ) : (
-              <div className="col-span-3 py-12 text-center">
-                <p className="text-muted-foreground">No saved outfits</p>
-                <p className="text-sm text-muted-foreground/60 mt-1">Save outfits from the feed</p>
-              </div>
-            )}
-          </div>
-        )}
-        
-        {activeTab === 'closet' && (
-          <div className="grid grid-cols-3 gap-1">
-            {allClosetItems.map((item) => (
-              <div key={item.id} className="relative aspect-[3/4] rounded-lg overflow-hidden">
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  fill
-                  className="object-cover"
-                />
-                <div className="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-background/80 to-transparent">
-                  <p className="text-xs text-foreground truncate">{item.name}</p>
+                <div className="space-y-1 px-3 pb-4 pt-3">
+                  <p className="truncate text-sm font-medium text-foreground">{item.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{item.brand}</p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
-        )}
+        </section>
+
+        <section className="space-y-3">
+          <div className="px-1">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Outfit Grid</p>
+            <h3 className="mt-1 text-lg font-medium text-foreground">Looks created from your loop</h3>
+          </div>
+
+          {outfits.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4">
+              {outfits.map((outfit) => (
+                <article
+                  key={outfit.id}
+                  className="overflow-hidden rounded-[28px] border border-white/6 bg-card shadow-[0_16px_38px_rgba(0,0,0,0.22)]"
+                >
+                  <div className="relative aspect-[0.8] overflow-hidden">
+                    <OutfitVisual outfit={outfit} className="absolute inset-0" />
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_44%,rgba(0,0,0,0.72)_100%)]" />
+                    <div className="absolute inset-x-0 bottom-0 space-y-1 px-4 pb-4">
+                      <p className="text-sm font-medium leading-snug text-foreground">{outfit.caption}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {outfit.posted ? 'Live on feed' : 'Saved draft'}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-[28px] border border-dashed border-white/10 bg-white/[0.03] px-6 py-12 text-center">
+              <p className="text-lg font-medium text-foreground">Your profile is waiting on its first look</p>
+              <p className="mt-2 text-sm text-muted-foreground">Create an outfit and it will show up here instantly.</p>
+            </div>
+          )}
+        </section>
       </main>
     </div>
   )

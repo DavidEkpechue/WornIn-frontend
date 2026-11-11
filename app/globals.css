@@ -96,11 +96,24 @@
 }
 
 @layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
+    background:
+      radial-gradient(circle at top, rgba(216, 167, 121, 0.12), transparent 26%),
+      linear-gradient(180deg, #0d0a09 0%, #090707 100%);
+  }
+
+  button {
+    cursor: pointer;
   }
 }
 
@@ -130,11 +143,13 @@
   min-height: 100dvh;
   position: relative;
   overflow: hidden;
-}
-
-/* Smooth snap scrolling */
-.snap-y-mandatory {
-  scroll-snap-type: y mandatory;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 28%),
+    linear-gradient(180deg, rgba(20, 16, 14, 0.98), rgba(11, 8, 8, 0.98));
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .snap-start {

@@ -10,18 +10,18 @@ interface ClosetItemCardProps {
 }
 
 const statusStyles = {
-  'owned': {
-    bg: 'bg-secondary',
-    text: 'text-secondary-foreground',
+  owned: {
+    bg: 'bg-white/10',
+    text: 'text-foreground/86',
     label: 'Owned'
   },
   'for-sale': {
-    bg: 'bg-accent/20',
+    bg: 'bg-accent/16',
     text: 'text-accent',
     label: 'For Sale'
   },
-  'sold': {
-    bg: 'bg-muted',
+  sold: {
+    bg: 'bg-white/6',
     text: 'text-muted-foreground',
     label: 'Sold'
   }
@@ -29,46 +29,43 @@ const statusStyles = {
 
 export function ClosetItemCard({ item, onClick }: ClosetItemCardProps) {
   const status = statusStyles[item.status]
-  
+
   return (
     <button
       onClick={onClick}
-      className="group w-full text-left space-y-2.5 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98]"
+      className="group w-full text-left transition-transform duration-300 hover:scale-[1.015] active:scale-[0.985]"
     >
-      {/* Image container */}
-      <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-card">
-        <Image
-          src={item.image}
-          alt={item.name}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        
-        {/* Status badge */}
-        <div className="absolute top-2.5 right-2.5">
-          <span className={cn(
-            'px-2.5 py-1 rounded-full text-xs font-medium backdrop-blur-sm',
-            status.bg,
-            status.text
-          )}>
-            {status.label}
-          </span>
-        </div>
-        
-        {/* Price tag for items for sale */}
-        {item.status === 'for-sale' && item.price && (
-          <div className="absolute bottom-2.5 left-2.5">
-            <span className="glass px-3 py-1.5 rounded-full text-sm font-semibold text-foreground">
-              ${item.price}
+      <div className="overflow-hidden rounded-[24px] border border-white/6 bg-card shadow-[0_14px_35px_rgba(0,0,0,0.16)]">
+        <div className="relative aspect-[0.8] overflow-hidden">
+          <Image
+            src={item.image}
+            alt={item.name}
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 430px) 45vw, 180px"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(0,0,0,0.42)_100%)]" />
+
+          <div className="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
+            <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-medium backdrop-blur-xl', status.bg, status.text)}>
+              {status.label}
             </span>
+
+            {item.status === 'for-sale' && item.price && (
+              <span className="rounded-full border border-white/8 bg-black/18 px-2.5 py-1 text-[11px] font-medium text-foreground/88 backdrop-blur-xl">
+                ${item.price}
+              </span>
+            )}
           </div>
-        )}
-      </div>
-      
-      {/* Item info */}
-      <div className="space-y-0.5 px-0.5">
-        <p className="font-medium text-foreground text-sm truncate">{item.name}</p>
-        <p className="text-xs text-muted-foreground">{item.brand}</p>
+        </div>
+
+        <div className="space-y-1 px-3.5 pb-4 pt-3">
+          <p className="truncate text-sm font-medium text-foreground">{item.name}</p>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>{item.brand}</span>
+            <span>{item.category}</span>
+          </div>
+        </div>
       </div>
     </button>
   )

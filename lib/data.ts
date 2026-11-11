@@ -1,4 +1,4 @@
-import type { ClothingItem, Outfit, UserProfile } from './types'
+import type { ClothingItem, Outfit, SlotType, UserProfile } from './types'
 
 export const currentUser: UserProfile = {
   id: 'user-1',
@@ -13,7 +13,7 @@ export const currentUser: UserProfile = {
   closetPreview: []
 }
 
-export const closetItems: ClothingItem[] = [
+export const catalogItems: ClothingItem[] = [
   {
     id: 'item-1',
     name: 'Oversized Blazer',
@@ -53,6 +53,31 @@ export const closetItems: ClothingItem[] = [
   }
 ]
 
+export const closetItems: ClothingItem[] = [
+  catalogItems[0],
+  catalogItems[2],
+  catalogItems[3]
+]
+
+const markersBySlot: Record<SlotType, { top: string; left: string }> = {
+  headwear: { top: '17%', left: '54%' },
+  top: { top: '38%', left: '52%' },
+  bottom: { top: '60%', left: '50%' },
+  shoes: { top: '78%', left: '51%' },
+  accessories: { top: '50%', left: '70%' }
+}
+
+const buildMarkers = (items: ClothingItem[]) =>
+  items.map((item) => {
+    const slot = item.slot ?? 'accessories'
+
+    return {
+      itemId: item.id,
+      top: markersBySlot[slot].top,
+      left: markersBySlot[slot].left
+    }
+  })
+
 export const feedOutfits: Outfit[] = [
   {
     id: 'outfit-1',
@@ -65,10 +90,11 @@ export const feedOutfits: Outfit[] = [
     },
     caption: 'Effortless layering for the season transition',
     tags: ['Minimal', 'Streetwear', 'Fall'],
-    items: [closetItems[0], closetItems[2]],
+    items: [catalogItems[0], catalogItems[2]],
     likes: 234,
     comments: 18,
-    saved: false
+    saved: false,
+    markers: buildMarkers([catalogItems[0], catalogItems[2]])
   },
   {
     id: 'outfit-2',
@@ -81,10 +107,11 @@ export const feedOutfits: Outfit[] = [
     },
     caption: 'Neutral tones, endless possibilities',
     tags: ['Casual Luxury', 'Neutral', 'Weekend'],
-    items: [closetItems[1], closetItems[3]],
+    items: [catalogItems[1], catalogItems[3]],
     likes: 189,
     comments: 24,
-    saved: true
+    saved: true,
+    markers: buildMarkers([catalogItems[1], catalogItems[3]])
   },
   {
     id: 'outfit-3',
@@ -92,10 +119,12 @@ export const feedOutfits: Outfit[] = [
     user: currentUser,
     caption: 'When architecture meets wardrobe',
     tags: ['Contemporary', 'Tailored', 'Minimal'],
-    items: [closetItems[0], closetItems[2], closetItems[3]],
+    items: [catalogItems[0], catalogItems[2], catalogItems[3]],
     likes: 312,
     comments: 42,
-    saved: false
+    saved: false,
+    markers: buildMarkers([catalogItems[0], catalogItems[2], catalogItems[3]]),
+    posted: true
   },
   {
     id: 'outfit-4',
@@ -108,23 +137,15 @@ export const feedOutfits: Outfit[] = [
     },
     caption: 'Evening silhouettes',
     tags: ['Evening', 'Silk', 'Refined'],
-    items: [closetItems[1]],
+    items: [catalogItems[1]],
     likes: 456,
     comments: 31,
-    saved: false
+    saved: false,
+    markers: buildMarkers([catalogItems[1]])
   }
 ]
 
-export const collections = [
-  'All Items',
-  'Streetwear',
-  'Date Night',
-  'Work',
-  'Weekend',
-  'Travel'
-]
-
-export const slotLabels: Record<string, string> = {
+export const slotLabels: Record<SlotType, string> = {
   headwear: 'Headwear',
   top: 'Top',
   bottom: 'Bottom',

@@ -21,9 +21,15 @@ export interface EquippedOutfit {
   accessories?: ClothingItem
 }
 
+export interface OutfitMarker {
+  itemId: string
+  top: string
+  left: string
+}
+
 export interface Outfit {
   id: string
-  image: string
+  image?: string
   user: {
     id: string
     name: string
@@ -36,6 +42,8 @@ export interface Outfit {
   likes: number
   comments: number
   saved: boolean
+  markers?: OutfitMarker[]
+  posted?: boolean
 }
 
 export interface UserProfile {
@@ -49,6 +57,14 @@ export interface UserProfile {
   following: number
   outfits: Outfit[]
   closetPreview: ClothingItem[]
+}
+
+export interface ClosetCollection {
+  id: string
+  name: string
+  description: string
+  previewItems: ClothingItem[]
+  count: number
 }
 
 export type Screen = 'onboarding' | 'feed' | 'closet' | 'profile' | 'builder' | 'messages'
